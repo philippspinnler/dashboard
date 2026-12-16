@@ -7,9 +7,8 @@ import dayjs from '~/lib/datetime'
 //
 // Subscription products are discovered from the account and classified by name
 // ("... Yearly ..." / "... Monthly ..."), so adding/renaming a plan needs no
-// config change. active_subscriptions per product is summed per class; rows
-// with subscribers but zero lifetime revenue are dropped as phantom data (see
-// lib/subscriptions.js).
+// config change. all_active_subscriptions (paying + in trial) per product is
+// summed per class (see lib/subscriptions.js).
 export default defineDashboardCachedHandler(
   async (event) => {
     if (isMockEnabled(event)) return getMock('eo-guide')
@@ -47,9 +46,10 @@ export default defineDashboardCachedHandler(
         $fetch<any>('https://api.appfigures.com/v2/reports/subscriptions/', {
           query: {
             client_key: clientKey,
-            group_by: 'product',
+            group_by: 'product,date',
             products: allIds.join(','),
-            start_date: end.subtract(7, 'day').format('YYYY-MM-DD'),
+            // 7 days plus room for the stores' reporting lag
+            start_date: end.subtract(12, 'day').format('YYYY-MM-DD'),
             end_date: end.format('YYYY-MM-DD'),
           },
           headers,

@@ -371,7 +371,7 @@ yours differ (e.g. HK2 instead of HK1). State is *cooling* if cooling, else
 <details>
 <summary><strong>📈 eo-guide</strong> — AppFigures</summary>
 
-Shows active yearly/monthly subscriptions, the net subscriber change over the
+Shows active yearly/monthly subscriptions (paying and in trial), the net subscriber change over the
 last 7 days, and the overall app store rating.
 
 | Variable | Description |
