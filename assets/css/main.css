@@ -101,6 +101,7 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 0;
+  min-width: 0; /* a long one-line warning must not widen its column past 50% */
 }
 
 .zone-widgets {

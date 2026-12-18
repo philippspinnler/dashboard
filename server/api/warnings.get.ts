@@ -147,7 +147,9 @@ function problemWarnings(
         id: e.entity_id,
         kind: 'problem',
         name,
-        detail: active?.message ? String(active.message) : friendly,
+        // No active message: fall back to the sensor name, unless that only
+        // repeats the chip's name ("Futterautomat Food Dispenser" twice).
+        detail: active?.message ? String(active.message) : friendly === name ? '' : friendly,
         severity: active?.type === 'error' ? 'error' : 'warning',
       }
     })

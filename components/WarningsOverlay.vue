@@ -75,6 +75,7 @@ function detailColor(w) {
   padding: 0 0.9rem;
   border-radius: 1rem;
   white-space: nowrap;
+  overflow: hidden;
   background: rgba(20, 20, 20, 0.45);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
