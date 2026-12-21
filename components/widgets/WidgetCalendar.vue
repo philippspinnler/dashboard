@@ -138,11 +138,8 @@ onBeforeUnmount(() => resizeObserver?.disconnect())
 .date-container {
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
-}
-
-.date-container .date {
-  margin-bottom: 0.22rem;
+  align-items: baseline;
+  margin-bottom: 0.45rem;
 }
 
 .event-container {
