@@ -41,61 +41,18 @@ import Heart from 'iconoir-vue/regular/Heart'
 const { data } = useWidgetData('/api/calendar', 900000)
 const days = computed(() => data.value || [])
 
-const scoredDays = computed(() => {
-  const MAX_SCORE = 11
-  const SCORE_DAY = 0.8
-  const SCORE_SPECIAL_EVENT = 0.8
-  const SCORE_EVENT = 1.0
-
-  let totalScore = 0
-  const result = []
-
-  for (const day of days.value) {
-    if (totalScore + SCORE_DAY > MAX_SCORE) {
-      break
-    }
-
-    totalScore += SCORE_DAY
-    const dayData = {
-      day: day.day,
-      date: day.date,
-      events: [],
-    }
-
-    for (const event of day.events) {
-      const eventScore = event.special_event ? SCORE_SPECIAL_EVENT : SCORE_EVENT
-
-      if (totalScore + eventScore > MAX_SCORE) {
-        if (dayData.events.length === 0) {
-          totalScore -= SCORE_DAY
-        } else {
-          result.push(dayData)
-        }
-        return result
-      }
-
-      totalScore += eventScore
-      dayData.events.push(event)
-    }
-
-    result.push(dayData)
-  }
-
-  return result
-})
-
-// The score above is only a rough cap. What really fits depends on the height
-// the column gets (the warnings below take a line each), so measure:
-// render the scored list, find the first event that would reach past the
-// clipping content area, and cut there. Whole events only, and a day left
-// without any event is dropped, so no lone day heading remains.
+// What fits depends on the height the column gets (the warnings below take a
+// line each), so measure: render the whole list, find the first event that
+// would reach past the clipping content area, and cut there. Whole events only,
+// and a day left without any event is dropped, so no lone day heading remains.
+const UNCLIPPED_MAX_EVENTS = 8 // zones without a height limit (top/bottom rows)
 const root = ref(null)
 const maxEvents = ref(Infinity)
 
 const filteredDays = computed(() => {
   let left = maxEvents.value
   const result = []
-  for (const day of scoredDays.value) {
+  for (const day of days.value) {
     const events = day.events.slice(0, left)
     left -= events.length
     if (events.length) result.push({ ...day, events })
@@ -104,15 +61,17 @@ const filteredDays = computed(() => {
 })
 
 async function fit() {
-  maxEvents.value = Infinity
-  await nextTick()
   const el = root.value
   const clip = el?.closest('.zone-widgets')
-  if (!clip) return // not in a height-limited zone
+  maxEvents.value = clip ? Infinity : UNCLIPPED_MAX_EVENTS
+  if (!clip) return
+  await nextTick()
   // Space taken below the calendar's own content: its widget padding/margin
-  // plus any widgets that follow it in the column.
-  const last = el.closest('.widget')?.parentElement?.lastElementChild
-  const trailing = last
+  // plus any widgets that follow it in the column. An unframed calendar at the
+  // end of the column needs none of it, the padding would just be a blank gap.
+  const widget = el.closest('.widget')
+  const last = widget.parentElement.lastElementChild
+  const trailing = last !== widget || widget.classList.contains('widget-glassmorphism')
     ? last.getBoundingClientRect().bottom + parseFloat(getComputedStyle(last).marginBottom) - el.getBoundingClientRect().bottom
     : 0
   const limit = clip.getBoundingClientRect().bottom - trailing
@@ -121,7 +80,7 @@ async function fit() {
   if (firstCut >= 0) maxEvents.value = firstCut
 }
 
-watch(scoredDays, fit, { flush: 'post' })
+watch(days, fit, { flush: 'post' })
 let resizeObserver = null
 onMounted(() => {
   const clip = root.value?.closest('.zone-widgets')
